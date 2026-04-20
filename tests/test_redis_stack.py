@@ -67,3 +67,13 @@ class TestRedisStack(unittest.TestCase):
             "AWS::SSM::Parameter",
             {"Name": "/hf-ml-platform/redis/access-sg-id", "Type": "String"},
         )
+
+    def test_lambda_exists(self):
+        self.template.has_resource_properties(
+            "AWS::Lambda::Function",
+            {
+                "FunctionName": "hf-ml-platform-test-redis",
+                "Runtime": "python3.12",
+                "Handler": "test_redis.handler",
+            },
+        )

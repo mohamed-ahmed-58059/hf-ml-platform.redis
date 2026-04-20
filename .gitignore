@@ -191,6 +191,14 @@ cython_debug/
 # Ruff stuff:
 .ruff_cache/
 
+# CDK output
+cdk.out/
+
+# Lambda pip dependencies (installed at deploy time)
+lambda/redis/
+lambda/async_timeout/
+lambda/*.dist-info/
+
 # PyPI configuration file
 .pypirc
 

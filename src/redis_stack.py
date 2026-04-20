@@ -1,6 +1,8 @@
 import aws_cdk as cdk
 import aws_cdk.aws_ec2 as ec2
 import aws_cdk.aws_elasticache as elasticache
+import aws_cdk.aws_iam as iam
+import aws_cdk.aws_lambda as lambda_
 import aws_cdk.aws_ssm as ssm
 from constructs import Construct
 
@@ -85,6 +87,39 @@ class RedisStack(cdk.Stack):
             "RedisAccessSgId",
             parameter_name="/hf-ml-platform/redis/access-sg-id",
             string_value=self.sg_redis_access.security_group_id,
+        )
+
+        lambda_role = iam.Role(
+            self,
+            "TestRedisLambdaRole",
+            role_name="hf-ml-platform-test-redis-lambda",
+            assumed_by=iam.ServicePrincipal("lambda.amazonaws.com"),
+            managed_policies=[
+                iam.ManagedPolicy.from_aws_managed_policy_name(
+                    "service-role/AWSLambdaVPCAccessExecutionRole"
+                ),
+            ],
+        )
+
+        subnet_1 = ec2.Subnet.from_subnet_id(self, "PrivateSubnet1", subnet_id_1)
+        subnet_2 = ec2.Subnet.from_subnet_id(self, "PrivateSubnet2", subnet_id_2)
+
+        lambda_.Function(
+            self,
+            "TestRedisLambda",
+            function_name="hf-ml-platform-test-redis",
+            runtime=lambda_.Runtime.PYTHON_3_12,
+            handler="test_redis.handler",
+            code=lambda_.Code.from_asset("lambda/"),
+            role=lambda_role,
+            vpc=vpc,
+            vpc_subnets=ec2.SubnetSelection(subnets=[subnet_1, subnet_2]),
+            security_groups=[self.sg_redis_access],
+            environment={
+                "REDIS_HOST": self.cluster.attr_redis_endpoint_address,
+                "REDIS_PORT": self.cluster.attr_redis_endpoint_port,
+            },
+            timeout=cdk.Duration.seconds(30),
         )
 
         cdk.Tags.of(self).add("Project", "hf-ml-platform")
