@@ -1,5 +1,7 @@
 # hf-ml-platform.redis
 
+![CI](https://github.com/mohamed-ahmed-58059/hf-ml-platform.redis/actions/workflows/ci.yml/badge.svg)
+
 CDK-managed ElastiCache Redis cluster for the HuggingFace ML Inference Platform. Runs in private subnets with no public access. Used by the rate limiter for token bucket state and policy caching.
 
 ---
